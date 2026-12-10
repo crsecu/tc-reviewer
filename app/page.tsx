@@ -1,13 +1,16 @@
 "use client"; // this page uses state, so it runs in the browser
 
 import { useState } from "react";
+import { Review } from "@/lib/types";
 
 export default function Home() {
   const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
+  const [answer, setAnswer] = useState<Review | null>(null);
+  const [loading, setLoading] = useState(false);
 
   async function handleSubmit() {
-    setAnswer(""); // clear the previous answer
+    setLoading(true);
+    setAnswer(null); // clear the previous answer
     setQuestion("");
 
     // 1. Send the question to your route (POST, as JSON)
@@ -20,6 +23,7 @@ export default function Home() {
     // 2. Get a reader to pull chunks out of the stream
     const reader = res.body!.getReader(); // `!` tells TS "body won't be null here"
     const decoder = new TextDecoder();
+    let fullText = "";
 
     // 3. Keep pulling chunks until the stream says it's done
     while (true) {
@@ -28,8 +32,12 @@ export default function Home() {
 
       const chunk = decoder.decode(value, { stream: true });
 
-      setAnswer((prev) => prev + chunk);
+      fullText += chunk;
     }
+
+    const review: Review = JSON.parse(fullText);
+    setLoading(false);
+    setAnswer(review);
   }
 
   return (
@@ -49,9 +57,7 @@ export default function Home() {
         <button onClick={handleSubmit}>Send</button>
       </div>
 
-      <div>
-        <p>{answer}</p>
-      </div>
+      <div>{loading ? <p>Model is answering...</p> : <p>{answer?.summary}</p>}</div>
     </main>
   );
 }
