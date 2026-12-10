@@ -12,6 +12,29 @@ they matter.
 Pay special attention to data sharing, auto-renewal, cancellation, arbitration,
 and liability limits. Do not give legal advice.`;
 
+const REVIEW_SCHEMA = {
+  type: "object",
+  properties: {
+    summary: { type: "string" },
+    flags: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          title: { type: "string" },
+          severity: { type: "string", enum: ["high", "medium", "low"] },
+          explanation: { type: "string" },
+          quote: { type: "string" },
+        },
+        required: ["title", "severity", "explanation", "quote"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["summary", "flags"],
+  additionalProperties: false,
+};
+
 export async function POST(request: Request) {
   const { question } = await request.json();
   const encoder = new TextEncoder();
@@ -25,6 +48,7 @@ export async function POST(request: Request) {
             max_tokens: 4000,
             messages: [{ role: "user", content: question }],
             system: SYSTEM_PROMPT,
+            output_config: { format: { type: "json_schema", schema: REVIEW_SCHEMA } },
           })
           .on("text", (text) => {
             controller.enqueue(encoder.encode(text));
