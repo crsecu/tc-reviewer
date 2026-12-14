@@ -62,7 +62,9 @@ export default function Home() {
           onChange={(e) => setQuestion(e.target.value)}
         />
         <br />
-        <button onClick={handleSubmit}>Send</button>
+        <button onClick={handleSubmit} disabled={loading}>
+          Send
+        </button>
       </div>
 
       <div>
