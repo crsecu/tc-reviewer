@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Review } from "@/lib/types";
+import FlagCard from "@/app/components/FlagCard";
 
 export default function Home() {
   const [question, setQuestion] = useState("");
@@ -64,7 +65,18 @@ export default function Home() {
         <button onClick={handleSubmit}>Send</button>
       </div>
 
-      <div>{loading ? <p>Model is answering...</p> : <p>{answer?.summary}</p>}</div>
+      <div>
+        {loading ? (
+          <p>Model is answering...</p>
+        ) : (
+          <div>
+            <p>{answer?.summary}</p>
+            {answer?.flags.map((flag) => (
+              <FlagCard flag={flag} key={flag.title} />
+            ))}
+          </div>
+        )}
+      </div>
     </main>
   );
 }
