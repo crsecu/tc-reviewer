@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Review } from "@/lib/types";
-import FlagCard from "@/app/components/FlagCard";
+import FlagCard from "@/app/components/FlagCard/FlagCard";
 
 export default function Home() {
   const [question, setQuestion] = useState("");
