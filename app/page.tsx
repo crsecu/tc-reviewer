@@ -11,33 +11,40 @@ export default function Home() {
   async function handleSubmit() {
     setLoading(true);
     setAnswer(null); // clear the previous answer
-    setQuestion("");
 
-    // 1. Send the question to your route (POST, as JSON)
-    const res = await fetch("/api/summarize", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
-    });
+    try {
+      // 1. Send the question to your route (POST, as JSON)
+      const res = await fetch("/api/summarize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
 
-    // 2. Get a reader to pull chunks out of the stream
-    const reader = res.body!.getReader(); // `!` tells TS "body won't be null here"
-    const decoder = new TextDecoder();
-    let fullText = "";
+      // 2. Get a reader to pull chunks out of the stream
+      const reader = res.body!.getReader(); // `!` tells TS "body won't be null here"
+      const decoder = new TextDecoder();
+      let fullText = "";
 
-    // 3. Keep pulling chunks until the stream says it's done
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
+      // 3. Keep pulling chunks until the stream says it's done
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
 
-      const chunk = decoder.decode(value, { stream: true });
+        const chunk = decoder.decode(value, { stream: true });
 
-      fullText += chunk;
+        fullText += chunk;
+      }
+
+      const review: Review = JSON.parse(fullText);
+      console.log("FULL ANSWER ", review);
+      setAnswer(review);
+      setQuestion("");
+    } catch (err) {
+      console.error("ERR!!! ", err);
+      alert("OOPS, we have encountered a problem.");
+    } finally {
+      setLoading(false);
     }
-
-    const review: Review = JSON.parse(fullText);
-    setLoading(false);
-    setAnswer(review);
   }
 
   return (
