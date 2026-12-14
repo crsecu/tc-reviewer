@@ -1,4 +1,4 @@
-import { Flag } from "../../lib/types";
+import { Flag } from "@/lib/types";
 
 export default function FlagCard({ flag }: { flag: Flag }) {
   if (!flag) return null;
