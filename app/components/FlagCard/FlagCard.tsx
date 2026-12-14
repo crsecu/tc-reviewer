@@ -12,8 +12,6 @@ export default function FlagCard({ flag }: { flag: Flag }) {
 
   const { title, severity, explanation, quote } = flag;
 
-  console.log({ severity, className: severityStyles[severity], styles });
-
   return (
     <div>
       <h3>{title}</h3>
