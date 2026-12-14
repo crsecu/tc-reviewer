@@ -45,7 +45,7 @@ export async function POST(request: Request) {
         const stream = client.messages
           .stream({
             model: "claude-haiku-5-5",
-            max_tokens: 4000,
+            max_tokens: 16000,
             messages: [{ role: "user", content: question }],
             system: SYSTEM_PROMPT,
             output_config: { format: { type: "json_schema", schema: REVIEW_SCHEMA } },
